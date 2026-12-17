@@ -12,6 +12,7 @@ export function useAnimeScramble(options: UseAnimeScrambleOptions): UseAnimeScra
     ease,
     autoplay = true,
     loop,
+    muted,
     scrambleOnMount = true,
     deps = [],
     onReady,
@@ -64,6 +65,7 @@ export function useAnimeScramble(options: UseAnimeScrambleOptions): UseAnimeScra
     if (delay !== undefined) animParams.delay = delay;
     if (ease !== undefined) animParams.ease = ease;
     if (loop !== undefined) animParams.loop = loop;
+    if (muted !== undefined) animParams.muted = muted;
 
     animParams.onBegin = (anim: any) => {
       setIsPlaying(true);
@@ -91,7 +93,7 @@ export function useAnimeScramble(options: UseAnimeScrambleOptions): UseAnimeScra
       return null;
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [target, paramsStr, duration, delay, ease, autoplay, loop]);
+  }, [target, paramsStr, duration, delay, ease, autoplay, loop, muted]);
 
   const scrambleEffect = useCallback(() => {
     if (!scrambleOnMount) return;
@@ -131,10 +133,10 @@ export function useAnimeScramble(options: UseAnimeScrambleOptions): UseAnimeScra
     performScramble();
   }, [performScramble]);
 
-  const revert = useCallback(() => {
+  const revert = useCallback((render?: boolean) => {
     if (animRef.current) {
       try {
-        animRef.current.revert();
+        animRef.current.revert(render);
       } catch {}
       animRef.current = null;
     }
@@ -150,11 +152,16 @@ export function useAnimeScramble(options: UseAnimeScrambleOptions): UseAnimeScra
       restart: () => animRef.current?.restart(),
       reverse: () => animRef.current?.reverse(),
       alternate: () => animRef.current?.alternate(),
-      complete: () => animRef.current?.complete(),
-      reset: () => animRef.current?.reset(),
+      complete: (muteCallbacks?: boolean | number) =>
+        animRef.current?.complete(muteCallbacks),
+      reset: (softReset?: boolean) => animRef.current?.reset(softReset),
       cancel: () => animRef.current?.cancel(),
-      revert: () => revert(),
-      seek: (time: number | string) => animRef.current?.seek(time),
+      revert: (render?: boolean) => revert(render),
+      seek: (
+        time: number | string,
+        muteCallbacks?: boolean | number,
+        internalRender?: boolean | number,
+      ) => animRef.current?.seek(time, muteCallbacks, internalRender),
       stretch: (newDuration: number) => animRef.current?.stretch(newDuration),
       refresh: () => animRef.current?.refresh(),
       setPlaybackRate: () => {},

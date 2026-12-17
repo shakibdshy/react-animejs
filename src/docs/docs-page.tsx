@@ -146,15 +146,13 @@ export function DocsPage() {
 
             <section id="installation" className="scroll-mt-24 pb-12">
               <SectionHeading eyebrow="Getting started" title="Installation">
-                Install Anime.js, then import the local React wrapper through the configured{' '}
-                <code className="landing-font-mono text-sm text-landing-fg">@</code> alias. This
-                repository currently owns the wrapper; it is not published as a separate npm
-                package.
+                Install Anime.js and the React wrapper from npm, then import the package in your
+                app.
               </SectionHeading>
               <CodeBlock language="bash">{installCode}</CodeBlock>
               <CodeBlock>{importCode}</CodeBlock>
               <Note>
-                Use React 19+ and Anime.js v4. The hooks access browser APIs in effects, so render
+                Use React 19+ and Anime.js v5. The hooks access browser APIs in effects, so render
                 target elements normally and attach the returned ref rather than calling animation
                 factories during render.
               </Note>

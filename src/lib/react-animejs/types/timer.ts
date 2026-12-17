@@ -120,20 +120,23 @@ export interface Timer {
   id: string;
   progress: number;
   currentTime: number;
-  duration: number;
+  readonly duration: number;
+  readonly iterationDuration: number;
+  readonly settlingDuration: number;
   paused: boolean;
   began: boolean;
   completed: boolean;
   reversed: boolean;
   backwards: boolean;
   persist: boolean;
-  deltaTime: number;
+  muted: boolean;
+  readonly deltaTime: number;
   speed: number;
   fps: number;
   iterationTime: number;
-  iterationDuration: number;
   iterationCurrentTime: number;
   iterationProgress: number;
+  currentIteration?: number;
   _currentIteration: number;
 
   // Methods
@@ -143,16 +146,20 @@ export interface Timer {
   restart(): this;
   reverse(): this;
   alternate(): this;
-  complete(): this;
-  reset(): this;
+  complete(muteCallbacks?: boolean | number): this;
+  reset(softReset?: boolean): this;
   cancel(): this;
-  revert(): this;
+  revert(render?: boolean): this;
   refresh(): this;
-  seek(time: number | string): this;
+  init(internalRender?: boolean): this;
+  seek(time: number | string, muteCallbacks?: boolean | number, internalRender?: boolean | number): this;
   stretch(duration: number): this;
   /**
-   * Returns a Promise that resolves and execute a callback when the timer completes
-   * The then() method can be directly inlined
+   * Returns a Promise that resolves with the callback's return value (and
+   * awaits returned animations/promises) when the timer completes, or rejects
+   * if the callback throws. The then() method can be directly inlined.
    */
-  then(callback: (timer: this) => void): Promise<this>;
+  then<T = Omit<Timer, "then">>(
+    callback?: (this: void, self: Omit<Timer, "then">) => T,
+  ): Promise<Awaited<T>>;
 }

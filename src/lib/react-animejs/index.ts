@@ -176,8 +176,13 @@ export type {
   EasingPattern,
   EasingFunction,
   SpringParams,
+  TweakRegister,
   PropertyKeyframe,
   PropertyValue,
+  PropertyFunctionValue,
+  PropertyFunctionReturn,
+  PropertyParamValue,
+  SetValueMetadata,
 
   // Animation types
   TransformProperties,
@@ -196,6 +201,16 @@ export type {
   Timer,
 
   // Timeline types
+  TimelinePosition,
+  TimelineAnimationPosition,
+  TimelineMarkerParams,
+  TimelineCallParams,
+  TimelineSyncParams,
+  TimelineSyncTarget,
+  TimelineAnimationEntry,
+  TimelineTimerEntry,
+  TimelineCallEntry,
+  TimelineSyncEntry,
   TimelineEntry,
   TimelineLabel,
   TimelineChild,
@@ -282,6 +297,7 @@ export {
   createDrawable,
   createMotionPath,
   createSpring,
+  Spring,
   onScroll,
   morphTo,
   ScrollObserver,
@@ -302,6 +318,8 @@ export {
   engine,
   waapi,
   globals,
+  version,
+  parseColor,
 } from 'animejs';
 
 // Text utilities (complement useAnimeScramble / SplitText component)

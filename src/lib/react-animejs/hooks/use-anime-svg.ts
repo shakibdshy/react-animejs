@@ -55,14 +55,14 @@ export function useSvgPlaybackControls(
         animationRef.current.alternate();
         setAnimationState(extractAnimationState(animationRef.current));
       },
-      complete: () => {
+      complete: (muteCallbacks?: boolean | number) => {
         if (!animationRef.current) return;
-        animationRef.current.complete();
+        animationRef.current.complete(muteCallbacks);
         setAnimationState(extractAnimationState(animationRef.current));
       },
-      reset: () => {
+      reset: (softReset?: boolean) => {
         if (!animationRef.current) return;
-        animationRef.current.reset();
+        animationRef.current.reset(softReset);
         setAnimationState(extractAnimationState(animationRef.current));
       },
       cancel: () => {
@@ -70,9 +70,9 @@ export function useSvgPlaybackControls(
         animationRef.current.cancel();
         setAnimationState(extractAnimationState(animationRef.current));
       },
-      revert: () => {
+      revert: (render?: boolean) => {
         if (!animationRef.current) return;
-        animationRef.current.revert();
+        animationRef.current.revert(render);
         setAnimationState(extractAnimationState(animationRef.current));
       },
       refresh: () => {
@@ -80,9 +80,13 @@ export function useSvgPlaybackControls(
         animationRef.current.refresh();
         setAnimationState(extractAnimationState(animationRef.current));
       },
-      seek: (time: number | string) => {
+      seek: (
+        time: number | string,
+        muteCallbacks?: boolean | number,
+        internalRender?: boolean | number,
+      ) => {
         if (!animationRef.current) return;
-        animationRef.current.seek(time);
+        animationRef.current.seek(time, muteCallbacks, internalRender);
         setAnimationState(extractAnimationState(animationRef.current));
       },
       stretch: (duration: number) => {
@@ -92,7 +96,7 @@ export function useSvgPlaybackControls(
       },
       setPlaybackRate: (rate: number) => {
         if (!animationRef.current) return;
-        (animationRef.current as JSAnimation & { playbackRate?: number }).playbackRate = rate;
+        animationRef.current.speed = rate;
         setAnimationState(extractAnimationState(animationRef.current));
       },
       setFrameRate: (fps: number) => {

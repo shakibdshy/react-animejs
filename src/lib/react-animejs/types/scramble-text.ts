@@ -49,6 +49,12 @@ export interface UseAnimeScrambleOptions {
   loop?: boolean | number;
 
   /**
+   * Mute value updates, callbacks, and completion promises while keeping timing.
+   * @default false
+   */
+  muted?: boolean;
+
+  /**
    * Whether to scramble on mount
    * @default true
    */
@@ -115,5 +121,5 @@ export interface UseAnimeScrambleReturn {
   /**
    * Revert to original text and clean up
    */
-  revert: () => void;
+  revert: (render?: boolean) => void;
 }

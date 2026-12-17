@@ -75,4 +75,8 @@ export {
   padEnd,
   degToRad,
   radToDeg,
+  forEachChildren,
+  addChild,
+  removeChild,
+  parseColor,
 } from "./anime-utils";

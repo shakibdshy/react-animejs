@@ -111,6 +111,7 @@ export function useAnimeTimer(
     onPause,
 
     // Playback settings
+    id,
     delay,
     duration = 1000,
     loop,
@@ -122,6 +123,7 @@ export function useAnimeTimer(
     playbackRate,
     playbackEase,
     persist,
+    muted,
 
     // Tracking options
     trackLoopCount = false,
@@ -131,6 +133,7 @@ export function useAnimeTimer(
 
   const depsSignal = useDependencySignal(deps);
   const latestOptionsRef = useLatestRef({
+    id,
     delay,
     duration,
     loop,
@@ -142,6 +145,7 @@ export function useAnimeTimer(
     playbackRate,
     playbackEase,
     persist,
+    muted,
     onBegin,
     onComplete,
     onUpdate,
@@ -177,6 +181,7 @@ export function useAnimeTimer(
   const optionsJson = useMemo(
     () =>
       safeJsonStringify({
+        id,
         delay,
         duration,
         loop,
@@ -187,8 +192,10 @@ export function useAnimeTimer(
         playbackRate,
         playbackEase,
         persist,
+        muted,
       }),
     [
+      id,
       delay,
       duration,
       loop,
@@ -199,6 +206,7 @@ export function useAnimeTimer(
       playbackRate,
       playbackEase,
       persist,
+      muted,
     ],
   );
 
@@ -218,6 +226,7 @@ export function useAnimeTimer(
       // Build timer config - note: frameRate is included for initial creation only
       const currentOptions = latestOptionsRef.current;
       const config: Record<string, unknown> = {
+        id: currentOptions.id,
         delay: currentOptions.delay,
         duration: currentOptions.duration,
         loop: currentOptions.loop,
@@ -229,6 +238,7 @@ export function useAnimeTimer(
         playbackRate: currentOptions.playbackRate,
         playbackEase: currentOptions.playbackEase,
         persist: currentOptions.persist,
+        muted: currentOptions.muted,
       };
 
       // Wrap callbacks with state updates (only for lifecycle events, NOT onUpdate)
@@ -413,15 +423,15 @@ export function useAnimeTimer(
           setTimerState(extractAnimationState(timerRef.current));
         }
       },
-      complete: () => {
+      complete: (muteCallbacks?: boolean | number) => {
         if (timerRef.current) {
-          timerRef.current.complete();
+          timerRef.current.complete(muteCallbacks);
           setTimerState(extractAnimationState(timerRef.current));
         }
       },
-      reset: () => {
+      reset: (softReset?: boolean) => {
         if (timerRef.current) {
-          timerRef.current.reset();
+          timerRef.current.reset(softReset);
           resetTracking();
           setTimerState(extractAnimationState(timerRef.current));
         }
@@ -433,16 +443,20 @@ export function useAnimeTimer(
           setTimerState(extractAnimationState(timerRef.current));
         }
       },
-      revert: () => {
+      revert: (render?: boolean) => {
         if (timerRef.current) {
-          timerRef.current.revert();
+          timerRef.current.revert(render);
           resetTracking();
           setTimerState(extractAnimationState(timerRef.current));
         }
       },
-      seek: (time: number | string) => {
+      seek: (
+        time: number | string,
+        seekMuteCallbacks?: boolean | number,
+        internalRender?: boolean | number,
+      ) => {
         if (timerRef.current) {
-          timerRef.current.seek(time);
+          timerRef.current.seek(time, seekMuteCallbacks, internalRender);
           setTimerState(extractAnimationState(timerRef.current));
         }
       },

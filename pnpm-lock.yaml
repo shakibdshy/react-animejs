@@ -12,8 +12,8 @@ importers:
         specifier: ^1.17.0
         version: 1.29.0(zod@4.2.1)
       '@shakibdshy/react-animejs':
-        specifier: ^1.2.0
-        version: 1.2.0(animejs@4.5.0)(react-dom@19.2.4(react@19.2.4))(react@19.2.4)
+        specifier: ^2.0.0
+        version: 2.0.0(animejs@5.1.0)(react-dom@19.2.4(react@19.2.4))(react@19.2.4)
       '@tailwindcss/vite':
         specifier: ^4.0.6
         version: 4.2.2(vite@7.3.1(@types/node@22.19.15)(jiti@2.7.0)(lightningcss@1.33.0)(tsx@4.21.0))
@@ -36,8 +36,8 @@ importers:
         specifier: 1.168.42
         version: 1.168.42(@tanstack/react-router@1.170.41(react-dom@19.2.4(react@19.2.4))(react@19.2.4))(esbuild@0.27.4)(rolldown@1.2.0)(vite@7.3.1(@types/node@22.19.15)(jiti@2.7.0)(lightningcss@1.33.0)(tsx@4.21.0))
       animejs:
-        specifier: ^4.5.0
-        version: 4.5.0
+        specifier: ^5.1.0
+        version: 5.1.0
       class-variance-authority:
         specifier: ^0.7.1
         version: 0.7.1
@@ -861,11 +861,11 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@shakibdshy/react-animejs@1.2.0':
-    resolution: {integrity: sha512-jVbvez1Cj2zokoPYDSwqOK/RIUP03Kfix1ZhgXQhoyguGYrMgraEV621kwn3k8aXspvzrMcRtF6fgJKqsl70cw==}
+  '@shakibdshy/react-animejs@2.0.0':
+    resolution: {integrity: sha512-4uG9ZCBSO9Z2CEFXVaTRJupPnFrZUlnjT1WYlWd4TOl1kH7PM6w/Uefydn/7n0AtQbMGRx4PxB6y2wAmJAcJkQ==}
     engines: {node: '>=18'}
     peerDependencies:
-      animejs: '>=4.5.0'
+      animejs: ^5.0.0
       react: '>=18.0.0'
       react-dom: '>=18.0.0'
 
@@ -1410,8 +1410,8 @@ packages:
   ajv@8.18.0:
     resolution: {integrity: sha512-PlXPeEWMXMZ7sPYOHqmDyCJzcfNrUr3fGNKtezX14ykXOEIvyK81d+qydx89KY5O71FKMPaQ2vBfBFI5NHR63A==}
 
-  animejs@4.5.0:
-    resolution: {integrity: sha512-NQimYX+lz8WaXonGS9zVVoviCIAjONeJayxacUditaivYLqyXgGjFKjuyl0aUUhFKm5MriX9ty1TGovNzoJQWA==}
+  animejs@5.1.0:
+    resolution: {integrity: sha512-T/4rpAwK5rkdZ5qtmMThPm5nW1pkFvPRWN2iU3Inqp4LfJSwGdLCx+keG13hAxbiar9I6EdcIBe7lP5DdzrOsg==}
     peerDependencies:
       '@types/three': '>=0.150.0'
       three: '>=0.150.0'
@@ -4053,9 +4053,9 @@ snapshots:
   '@rollup/rollup-win32-x64-msvc@4.60.1':
     optional: true
 
-  '@shakibdshy/react-animejs@1.2.0(animejs@4.5.0)(react-dom@19.2.4(react@19.2.4))(react@19.2.4)':
+  '@shakibdshy/react-animejs@2.0.0(animejs@5.1.0)(react-dom@19.2.4(react@19.2.4))(react@19.2.4)':
     dependencies:
-      animejs: 4.5.0
+      animejs: 5.1.0
       react: 19.2.4
       react-dom: 19.2.4(react@19.2.4)
 
@@ -4743,7 +4743,7 @@ snapshots:
       json-schema-traverse: 1.0.0
       require-from-string: 2.0.2
 
-  animejs@4.5.0: {}
+  animejs@5.1.0: {}
 
   ansi-regex@5.0.1: {}
 

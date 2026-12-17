@@ -17,7 +17,7 @@ export const SplitTextAdvancedDemo: React.FC = () => {
   return (
     <DemoCard
       title="advanced timeline"
-      description="Official Anime.js v4 text splitter capabilities reproduced using react-animejs components."
+      description="Official Anime.js v5 text splitter capabilities reproduced using react-animejs components."
       code={`<AnimeTimeline defaults={{ ease: 'outExpo', duration: 700 }}>
   <SplitText ref={splitRef} params={{ lines: true, words: true }}>
     <p>Timeline controlled text</p>

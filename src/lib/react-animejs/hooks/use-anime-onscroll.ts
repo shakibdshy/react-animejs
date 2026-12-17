@@ -59,6 +59,7 @@ const DEFAULT_SCROLL_OBSERVER_STATE: ScrollObserverState = {
   offsetEnd: 0,
   distance: 0,
   isPinned: false,
+  isEdgeInView: false,
 };
 
 /**
@@ -83,6 +84,7 @@ function pinStateToObserverState(snap: PinObserverLike): ScrollObserverState {
     offsetEnd: snap.offsetEnd,
     distance: snap.distance,
     isPinned: snap.isInView,
+    isEdgeInView: snap.isInView,
   };
 }
 
@@ -160,6 +162,7 @@ function extractScrollObserverState(
     offsetStart: observer.offsetStart ?? 0,
     offsetEnd: observer.offsetEnd ?? 0,
     distance: observer.distance ?? 0,
+    isEdgeInView: observer.isEdgeInView ?? false,
     // The observer path never pins.
     isPinned: false,
   };

@@ -129,24 +129,31 @@ export function useAnimeControls(): AnimeController {
       restart: () => forEachAnimation((a) => a.restart()),
       reverse: () => forEachAnimation((a) => a.reverse()),
       alternate: () => forEachAnimation((a) => a.alternate()),
-      complete: () => forEachAnimation((a) => a.complete()),
-      reset: () => forEachAnimation((a) => a.reset()),
+      complete: (muteCallbacks?: boolean | number) =>
+        forEachAnimation((a) => a.complete(muteCallbacks)),
+      reset: (softReset?: boolean) =>
+        forEachAnimation((a) => a.reset(softReset)),
       cancel: () => forEachAnimation((a) => a.cancel()),
 
-      seek: (time: number | string) => {
-        forEachAnimation((a) => a.seek(time));
+      seek: (
+        time: number | string,
+        muteCallbacks?: boolean | number,
+        internalRender?: boolean | number,
+      ) => {
+        forEachAnimation((a) => a.seek(time, muteCallbacks, internalRender));
       },
 
       stretch: (duration: number) => {
         forEachAnimation((a) => a.stretch(duration));
       },
 
-      revert: () => forEachAnimation((a) => a.revert()),
+      revert: (render?: boolean) =>
+        forEachAnimation((a) => a.revert(render)),
       refresh: () => forEachAnimation((a) => a.refresh()),
 
       setPlaybackRate: (rate: number) => {
         forEachAnimation((a) => {
-          (a as unknown as Record<string, unknown>).playbackRate = rate;
+          (a as unknown as Record<string, unknown>).speed = rate;
         });
       },
       setFrameRate: (fps: number) => {

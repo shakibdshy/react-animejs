@@ -138,6 +138,7 @@ export function useAnime<T extends HTMLElement | SVGElement = HTMLElement>(
     playbackRate,
     playbackEase,
     persist,
+    muted,
 
     // Tween params
     ease,
@@ -227,6 +228,7 @@ export function useAnime<T extends HTMLElement | SVGElement = HTMLElement>(
         frameRate,
         playbackRate,
         persist,
+        muted,
         round,
         composition,
         stagger,
@@ -242,6 +244,7 @@ export function useAnime<T extends HTMLElement | SVGElement = HTMLElement>(
       frameRate,
       playbackRate,
       persist,
+      muted,
       round,
       composition,
       stagger,
@@ -275,6 +278,7 @@ export function useAnime<T extends HTMLElement | SVGElement = HTMLElement>(
       playbackRate,
       playbackEase,
       persist,
+      muted,
       ease,
       round,
       modifier,
@@ -395,6 +399,7 @@ export function useAnime<T extends HTMLElement | SVGElement = HTMLElement>(
       playbackRate,
       playbackEase,
       persist,
+      muted,
 
       // Tween params
       ease,
@@ -589,7 +594,7 @@ export function useAnime<T extends HTMLElement | SVGElement = HTMLElement>(
   // ==========================================================================
 
   // Dynamically update speed on the existing animation instance.
-  // NOTE: anime.js v4 accepts `playbackRate` only as a constructor parameter;
+  // NOTE: anime.js accepts `playbackRate` only as a constructor parameter;
   // the live instance setter is `speed` (defined on Clock, the base of Timer).
   useEffect(() => {
     if (animationRef.current && playbackRate !== undefined) {
@@ -648,15 +653,15 @@ export function useAnime<T extends HTMLElement | SVGElement = HTMLElement>(
           setAnimationState(extractAnimationState(animationRef.current));
         }
       },
-      complete: () => {
+      complete: (muteCallbacks?: boolean | number) => {
         if (animationRef.current) {
-          animationRef.current.complete();
+          animationRef.current.complete(muteCallbacks);
           setAnimationState(extractAnimationState(animationRef.current));
         }
       },
-      reset: () => {
+      reset: (softReset?: boolean) => {
         if (animationRef.current) {
-          animationRef.current.reset();
+          animationRef.current.reset(softReset);
           setAnimationState(extractAnimationState(animationRef.current));
         }
       },
@@ -666,9 +671,9 @@ export function useAnime<T extends HTMLElement | SVGElement = HTMLElement>(
           setAnimationState(extractAnimationState(animationRef.current));
         }
       },
-      revert: () => {
+      revert: (render?: boolean) => {
         if (animationRef.current) {
-          animationRef.current.revert();
+          animationRef.current.revert(render);
           setAnimationState(extractAnimationState(animationRef.current));
         }
         if (ownsScrollObserverRef.current) {
@@ -681,9 +686,13 @@ export function useAnime<T extends HTMLElement | SVGElement = HTMLElement>(
           ownsScrollObserverRef.current = false;
         }
       },
-      seek: (time: number | string) => {
+      seek: (
+        time: number | string,
+        seekMuteCallbacks?: boolean | number,
+        internalRender?: boolean | number,
+      ) => {
         if (animationRef.current) {
-          animationRef.current.seek(time);
+          animationRef.current.seek(time, seekMuteCallbacks, internalRender);
           setAnimationState(extractAnimationState(animationRef.current));
         }
       },
@@ -698,7 +707,7 @@ export function useAnime<T extends HTMLElement | SVGElement = HTMLElement>(
       },
       setPlaybackRate: (rate: number) => {
         if (animationRef.current) {
-          // anime.js v4's live setter is `speed` (Clock), not `playbackRate`
+          // The live setter is `speed` (Clock), not `playbackRate`
           // (which is accepted only as a constructor parameter).
           (animationRef.current as unknown as Record<string, unknown>).speed =
             rate;

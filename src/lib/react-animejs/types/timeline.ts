@@ -3,6 +3,7 @@
  */
 
 import type { RefObject } from "react";
+import type { StaggerFunction } from "animejs";
 import type {
   AnimationCallbacks,
   AnimationState,
@@ -10,14 +11,66 @@ import type {
   Easing,
   PlaybackControls,
   PlaybackSettings,
+  SetValueMetadata,
 } from "./common";
 import type {
   AnimatableProperties,
   JSAnimation,
   TweenParameters,
 } from "./animation";
-import type { UseAnimeTimerOptions } from "./timer";
+import type { Timer, UseAnimeTimerOptions } from "./timer";
+import type { TweakRegister } from "./easing";
 import type { WAAPIAnimation } from "./waapi";
+
+// =============================================================================
+// Timeline Position & Marker Types
+// =============================================================================
+
+/**
+ * Timeline position: absolute ms, relative string (`'+=100'`, `'-=100'`,
+ * `'*=.5'`, `'<'`, `'<<'`, `'<<+=250'`), label, or stagger function.
+ */
+export type TimelinePosition = number | string | StaggerFunction<number | string>;
+
+/**
+ * Timeline animation/set position, which also accepts an editor tweak
+ * register (`{ type, defaultValue }`).
+ */
+export type TimelineAnimationPosition = TimelinePosition | TweakRegister;
+
+/**
+ * Identity and muting for timeline call/sync markers (Anime.js v5).
+ */
+export interface TimelineMarkerParams {
+  id?: string | number;
+  muted?: boolean;
+}
+
+/**
+ * Object form accepted by `timeline.call()`.
+ */
+export interface TimelineCallParams<T extends Timeline = Timeline>
+  extends TimelineMarkerParams {
+  callback: (tl: T) => void;
+}
+
+/**
+ * Timeline sync targets accepted by `timeline.sync()`.
+ */
+export type TimelineSyncTarget =
+  | Timeline
+  | JSAnimation
+  | Timer
+  | WAAPIAnimation
+  | Animation
+  | RefObject<Timeline | JSAnimation | Timer | WAAPIAnimation | Animation | null>;
+
+/**
+ * Object form accepted by `timeline.sync()`.
+ */
+export interface TimelineSyncParams extends TimelineMarkerParams {
+  target: TimelineSyncTarget | unknown | Array<TimelineSyncTarget | unknown>;
+}
 
 // =============================================================================
 // Timeline Entry Types
@@ -45,7 +98,7 @@ export interface TimelineAnimationEntry
    * - '>': end of previous
    * - string: percentage or label
    */
-  position?: number | string;
+  position?: TimelineAnimationPosition;
 }
 
 /**
@@ -55,44 +108,39 @@ export interface TimelineTimerEntry extends UseAnimeTimerOptions {
   /**
    * Position in the timeline
    */
-  position?: number | string;
+  position?: TimelinePosition;
 }
 
 /**
  * Timeline function call
  */
-export interface TimelineCallEntry {
+export interface TimelineCallEntry extends TimelineMarkerParams {
   /**
-   * Function to call
+   * Function to call, or native `{ callback, id?, muted? }` params object.
    */
-  callback: (tl: Timeline) => void;
+  callback: ((tl: Timeline) => void) | TimelineCallParams;
 
   /**
    * Position in the timeline
    */
-  position?: number | string;
+  position?: TimelinePosition;
 }
 
-/**
- * Timeline sync entry
- */
-export type TimelineSyncTarget =
-  | Timeline
-  | JSAnimation
-  | WAAPIAnimation
-  | RefObject<Timeline | JSAnimation | WAAPIAnimation | null>;
-
-export interface TimelineSyncEntry {
+export interface TimelineSyncEntry extends TimelineMarkerParams {
   /**
-   * Timeline or animation to sync.
-   * Accepts raw instances or refs returned by the library hooks.
+   * Timeline or animation (or array of them) to sync. Accepts raw instances,
+   * refs returned by the library hooks, or native `{ target, id?, muted? }`.
    */
-  target: TimelineSyncTarget | unknown;
+  target:
+    | TimelineSyncTarget
+    | unknown
+    | Array<TimelineSyncTarget | unknown>
+    | TimelineSyncParams;
 
   /**
    * Position in the timeline
    */
-  position?: number | string;
+  position?: TimelinePosition;
 }
 
 /**
@@ -110,7 +158,7 @@ export type TimelineEntry =
  */
 export interface TimelineLabel {
   label: string;
-  position?: number | string;
+  position?: TimelinePosition;
 }
 
 /**
@@ -126,6 +174,7 @@ export type TimelineChild = TimelineEntry | TimelineLabel;
  * Timeline defaults that apply to all children
  */
 export type TimelineDefaults = Omit<PlaybackSettings, "autoplay"> &
+  TweenParameters &
   Partial<AnimatableProperties> & {
     ease?: Easing;
   };
@@ -139,6 +188,12 @@ export type UseAnimeTimelineOptions = PlaybackSettings &
      * Default settings for all timeline children
      */
     defaults?: TimelineDefaults;
+
+    /**
+     * Enable timeline composition mode (Anime.js v5).
+     * @default true
+     */
+    composition?: boolean;
 
     /**
      * Dependencies that should trigger timeline re-initialization
@@ -159,30 +214,42 @@ export interface TimelineControls extends PlaybackControls {
   /**
    * Add a new animation to the timeline
    */
-  add: (entry: TimelineEntry, position?: number | string) => void;
+  add: (entry: TimelineEntry, position?: TimelineAnimationPosition) => void;
 
   /**
-   * Sync another timeline or WAAPI animation
+   * Sync another timeline or WAAPI animation. Accepts a target, an array of
+   * targets, or `{ target, id?, muted? }`.
    */
-  sync: (target: TimelineSyncTarget | unknown, position?: number | string) => void;
+  sync: (
+    target:
+      | TimelineSyncTarget
+      | TimelineSyncTarget[]
+      | TimelineSyncParams
+      | unknown,
+    position?: TimelinePosition,
+  ) => void;
 
   /**
-   * Call a function at a specific position
+   * Call a function at a specific position. Accepts a callback or
+   * `{ callback, id?, muted? }`.
    */
-  call: (callback: (tl: Timeline) => void, position?: number | string) => void;
+  call: (
+    callback: ((tl: Timeline) => void) | TimelineCallParams,
+    position?: TimelinePosition,
+  ) => void;
 
   /**
    * Add a label to the timeline
    */
-  label: (name: string, position?: number | string) => void;
+  label: (name: string, position?: TimelinePosition) => void;
 
   /**
    * Set values of targets at a specific position
    */
   set: (
     targets: AnimationTargets,
-    parameters: Partial<AnimatableProperties>,
-    position?: number | string,
+    parameters: Partial<AnimatableProperties> & Partial<SetValueMetadata>,
+    position?: TimelineAnimationPosition,
   ) => void;
 
   /**
@@ -196,7 +263,7 @@ export interface TimelineControls extends PlaybackControls {
   /**
    * Initialize/Render the timeline state immediately
    */
-  init: () => void;
+  init: (internalRender?: boolean) => void;
 }
 
 /**
@@ -241,13 +308,21 @@ export interface Timeline {
   id: string;
   progress: number;
   currentTime: number;
-  duration: number;
+  readonly duration: number;
+  readonly iterationDuration: number;
+  readonly settlingDuration: number;
+  readonly deltaTime: number;
   paused: boolean;
   began: boolean;
   completed: boolean;
   reversed: boolean;
   persist: boolean;
+  muted: boolean;
   labels: Record<string, number>;
+  defaults?: TimelineDefaults;
+  composition?: boolean;
+  backwards?: boolean;
+  currentIteration?: number;
   _currentIteration: number;
 
   // Methods
@@ -256,34 +331,46 @@ export interface Timeline {
     parameters: Partial<AnimatableProperties> &
       TweenParameters &
       PlaybackSettings,
-    position?: number | string,
+    position?: TimelineAnimationPosition,
   ): this;
-  add(parameters: UseAnimeTimerOptions, position?: number | string): this;
+  add(parameters: UseAnimeTimerOptions, position?: TimelinePosition): this;
   set(
     targets: AnimationTargets,
-    parameters: Partial<AnimatableProperties>,
-    position?: number | string,
+    parameters: Partial<AnimatableProperties> & Partial<SetValueMetadata>,
+    position?: TimelineAnimationPosition,
   ): this;
   remove(
     targetsOrInstance: AnimationTargets | Timeline | unknown,
     propertyOrPosition?: string | number,
   ): this;
-  sync(timeline: TimelineSyncTarget | unknown, position?: number | string): this;
-  call(callback: (tl: Timeline) => void, position?: number | string): this;
-  label(name: string, position?: number | string): this;
-  init(): this;
+  sync(
+    timeline:
+      | TimelineSyncTarget
+      | TimelineSyncTarget[]
+      | TimelineSyncParams
+      | unknown,
+    position?: TimelinePosition,
+  ): this;
+  call(
+    callback: ((tl: Timeline) => void) | TimelineCallParams,
+    position?: TimelinePosition,
+  ): this;
+  label(name: string, position?: TimelinePosition): this;
+  init(internalRender?: boolean): this;
   play(): this;
   pause(): this;
   resume(): this;
   restart(): this;
   reverse(): this;
   alternate(): this;
-  complete(): this;
-  reset(): this;
+  complete(muteCallbacks?: boolean | number): this;
+  reset(softReset?: boolean): this;
   cancel(): this;
-  revert(): this;
+  revert(render?: boolean): this;
   refresh(): this;
-  seek(time: number | string): this;
+  seek(time: number | string, muteCallbacks?: boolean | number, internalRender?: boolean | number): this;
   stretch(duration: number): this;
-  then(callback: (timeline: this) => void): Promise<this>;
+  then<T = Omit<Timeline, "then">>(
+    callback?: (this: void, self: Omit<Timeline, "then">) => T,
+  ): Promise<Awaited<T>>;
 }
