@@ -19,7 +19,7 @@ import type {
 /**
  * Options for useAnimeWAAPI hook
  */
-export type UseAnimeWAAPIOptions = PlaybackSettings &
+export type UseAnimeWAAPIOptions = Omit<PlaybackSettings, "muted"> &
   AnimationCallbacks<WAAPIAnimation> &
   TweenParameters &
   Partial<AnimatableProperties> & {
@@ -89,12 +89,13 @@ export interface WAAPIAnimation {
   id: string;
   progress: number;
   currentTime: number;
-  duration: number;
+  readonly duration: number;
   paused: boolean;
   began: boolean;
   completed: boolean;
   reversed: boolean;
   persist: boolean;
+  speed: number;
   targets: (HTMLElement | SVGElement)[];
   animations: Animation[];
   controlAnimation: Animation;
@@ -107,14 +108,14 @@ export interface WAAPIAnimation {
   reverse(): this;
   alternate(): this;
   complete(): this;
-  reset(): this;
   cancel(): this;
   revert(): this;
-  refresh(): this;
-  seek(time: number | string, muteCallbacks?: boolean): this;
-  stretch(duration: number): this;
-  forEach(callback: (animation: Animation) => void): this;
-  then(callback?: (anim: this & { then: null }) => void): Promise<this>;
+  seek(time: number, muteCallbacks?: boolean): this;
+  commitStyles(): this;
+  forEach(callback: ((animation: Animation) => any) | string): this;
+  then<T = Omit<WAAPIAnimation, "then">>(
+    callback?: (this: void, self: Omit<WAAPIAnimation, "then">) => T,
+  ): Promise<Awaited<T>>;
 }
 
 /**

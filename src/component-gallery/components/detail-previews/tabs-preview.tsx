@@ -7,11 +7,11 @@ import type { PreviewProps } from './types';
 const TABS = [
   {
     label: 'Overview',
-    body: 'A hooks-first React wrapper for anime.js v4. Declarative components where they help.',
+    body: 'A hooks-first React wrapper for anime.js v5. Declarative components where they help.',
   },
   {
     label: 'Install',
-    body: 'pnpm add @shakibdshy/react-animejs animejs — then import from @shakibdshy/react-animejs. React 19+ and anime.js v4.',
+    body: 'pnpm add @shakibdshy/react-animejs animejs — then import from @shakibdshy/react-animejs. React 19+ and anime.js v5.',
   },
   {
     label: 'Learn',

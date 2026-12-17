@@ -53,8 +53,6 @@ export const TimelineEntry = forwardRef<TimelineEntryRef, TimelineEntryProps>(
     useEffect(() => {
       if (!enabled || !isReady || !timeline.current) return;
 
-      const timelineInstance = timeline.current;
-
       const resolvedTargets = targets ? resolveTarget(targets) : elementRef.current;
       if (!resolvedTargets) return;
       resolvedTargetsRef.current = resolvedTargets;
@@ -72,7 +70,7 @@ export const TimelineEntry = forwardRef<TimelineEntryRef, TimelineEntryProps>(
       onAdded?.();
 
       return () => {
-        if (addedRef.current && timelineInstance) {
+        if (addedRef.current) {
           try {
             controls.remove(resolvedTargetsRef.current);
           } catch {}

@@ -201,7 +201,7 @@ export function useAnimeWAAPI<T extends HTMLElement | SVGElement = HTMLElement>(
       },
       reset: () => {
         if (!animationRef.current) return;
-        animationRef.current.reset();
+        animationRef.current.seek(0);
         setAnimationState(extractAnimationState(animationRef.current));
       },
       cancel: () => {
@@ -216,18 +216,29 @@ export function useAnimeWAAPI<T extends HTMLElement | SVGElement = HTMLElement>(
       },
       refresh: () => {
         if (!animationRef.current) return;
-        animationRef.current.refresh();
         setAnimationState(extractAnimationState(animationRef.current));
       },
-      seek: (time: number | string) => {
+      seek: (time: number | string, muteCallbacks?: boolean | number) => {
         if (!animationRef.current) return;
-        animationRef.current.seek(time);
-        setAnimationState(extractAnimationState(animationRef.current));
+        const anim = animationRef.current;
+        const ms =
+          typeof time === "string"
+            ? time.endsWith("%")
+              ? (Number.parseFloat(time) / 100) * anim.duration
+              : Number.parseFloat(time)
+            : time;
+        anim.seek(
+          Number.isFinite(ms) ? ms : 0,
+          muteCallbacks as boolean | undefined,
+        );
+        setAnimationState(extractAnimationState(anim));
       },
       stretch: (dur: number) => {
         if (!animationRef.current) return;
-        animationRef.current.stretch(dur);
-        setAnimationState(extractAnimationState(animationRef.current));
+        console.warn(
+          "[react-animejs] WAAPI animation duration is read-only in Anime.js v5; recreate the animation to change its duration.",
+          dur,
+        );
       },
       setPlaybackRate: (rate: number) => {
         if (animationRef.current) {

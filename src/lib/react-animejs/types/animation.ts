@@ -172,7 +172,7 @@ export interface TweenParameters {
    * - 'replace' = replace previous animation value
    * - 'blend' = blend with previous animation
    */
-  composition?: "none" | "replace" | "blend";
+  composition?: "none" | "replace" | "blend" | (string & {});
 }
 
 /**
@@ -180,34 +180,70 @@ export interface TweenParameters {
  */
 export interface StaggerOptions {
   /**
-   * Starting value for stagger
+   * Starting value for stagger (number or timeline position string).
    * @default 0
    */
-  start?: number;
+  start?: number | string;
 
   /**
    * Direction of stagger
-   * Supports "first", "last", "center", "edges", "random", explicit index,
-   * or [x, y] normalized coordinates for grid origin
+   * Supports "first", "last", "center", "random", explicit index, or
+   * [x, y] / [x, y, z] normalized coordinates for grid origin.
    */
-  from?: "first" | "last" | "center" | "edges" | "random" | number | [number, number];
+  from?: "first" | "last" | "center" | "random" | number | number[];
 
   /**
-   * Easing for stagger timing
+   * Reverses the stagger order.
    */
-  easing?: Easing;
+  reversed?: boolean;
 
   /**
-   * Grid configuration for 2D stagger.
-   * - [columns, rows]: explicit grid dimensions
+   * Grid configuration for 2D/3D stagger.
+   * - [columns, rows] or [columns, rows, layers]: explicit grid dimensions
    * - true: auto-compute grid from element positions
    */
-  grid?: [number, number] | boolean;
+  grid?: [number, number] | [number, number, number] | boolean;
 
   /**
    * Axis for grid stagger
    */
-  axis?: "x" | "y";
+  axis?: "x" | "y" | "z";
+
+  /**
+   * Easing applied to the stagger distribution.
+   */
+  ease?: Easing;
+
+  /**
+   * @deprecated Use `ease` (Anime.js v5 name).
+   */
+  easing?: Easing;
+
+  /**
+   * Custom total used by `from`, `total`, and `use` resolution.
+   */
+  total?: number;
+
+  /**
+   * Custom index source: a target property name or a resolver function.
+   */
+  use?: string | ((target: any, index: number, length: number) => number);
+
+  /**
+   * Modifier applied to each resolved stagger value.
+   */
+  modifier?: (value: number) => number | string;
+
+  /**
+   * Random offset added to each staggered value; a pair ramps the offset
+   * from the first to the last value.
+   */
+  jitter?: number | [number, number];
+
+  /**
+   * Seed for deterministic random jitter/from-random draws.
+   */
+  seed?: boolean | number;
 }
 
 // =============================================================================
@@ -333,12 +369,21 @@ export interface JSAnimation {
   id: string;
   progress: number;
   currentTime: number;
-  duration: number;
+  readonly duration: number;
+  readonly iterationDuration: number;
+  readonly settlingDuration: number;
+  readonly deltaTime: number;
+  currentIteration?: number;
+  iterationCurrentTime: number;
+  iterationProgress: number;
+  speed: number;
+  fps: number;
   paused: boolean;
   began: boolean;
   completed: boolean;
   reversed: boolean;
   persist: boolean;
+  muted: boolean;
   _currentIteration: number;
 
   // Methods
@@ -348,12 +393,15 @@ export interface JSAnimation {
   restart(): this;
   reverse(): this;
   alternate(): this;
-  complete(): this;
-  reset(): this;
+  complete(muteCallbacks?: boolean | number): this;
+  reset(softReset?: boolean): this;
   cancel(): this;
-  revert(): this;
+  revert(render?: boolean): this;
   refresh(): this;
-  seek(time: number | string): this;
+  seek(time: number | string, muteCallbacks?: boolean | number, internalRender?: boolean | number): this;
   stretch(duration: number): this;
-  then(callback: (anim: this) => void): Promise<this>;
+  init(internalRender?: boolean): this;
+  then<T = Omit<JSAnimation, "then">>(
+    callback?: (this: void, self: Omit<JSAnimation, "then">) => T,
+  ): Promise<Awaited<T>>;
 }

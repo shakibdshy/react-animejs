@@ -60,7 +60,11 @@ export function staggerFromLast(delay: number) {
  * @returns Stagger configuration
  */
 export function staggerFromEdges(delay: number) {
-  return animeStagger(delay, { from: "edges" });
+  return (_target: unknown, index = 0, targets?: unknown[]) => {
+    const lastIndex = Math.max(0, (targets?.length ?? 1) - 1);
+    const distanceFromEdge = Math.min(index, lastIndex - index);
+    return Math.max(0, distanceFromEdge) * delay;
+  };
 }
 
 /**
@@ -159,7 +163,7 @@ export function rippleStagger(delay: number, columns: number, rows: number) {
  * ```
  */
 export function easedStagger(delay: number, easing: string) {
-  return animeStagger(delay, { easing });
+  return animeStagger(delay, { ease: easing });
 }
 
 /**
@@ -169,7 +173,7 @@ export function easedStagger(delay: number, easing: string) {
  * @returns Stagger configuration
  */
 export function inOutStagger(delay: number) {
-  return animeStagger(delay, { easing: "inOutQuad" });
+  return animeStagger(delay, { ease: "inOutQuad" });
 }
 
 /**
@@ -179,7 +183,7 @@ export function inOutStagger(delay: number) {
  * @returns Stagger configuration
  */
 export function outStagger(delay: number) {
-  return animeStagger(delay, { easing: "outQuad" });
+  return animeStagger(delay, { ease: "outQuad" });
 }
 
 // =============================================================================

@@ -1,4 +1,8 @@
-import type { Spring as AnimeSpring } from 'animejs';
+import type {
+  Spring as AnimeSpring,
+  SpringParams as AnimeSpringParams,
+  TweakRegister as AnimeTweakRegister,
+} from 'animejs';
 
 export type EasingName =
   | 'linear'
@@ -61,7 +65,8 @@ export type EasingPattern =
   | `cubicBezier(${number}, ${number}, ${number}, ${number})`
   | `linear(${number}, ${number})`
   | `irregular(${number})`
-  | `irregular(${number}, ${number})`;
+  | `irregular(${number}, ${number})`
+  | `irregular(${number}, ${number}, ${number})`;
 
 export type EasingFunction = (t: number) => number;
 
@@ -70,14 +75,14 @@ export type Easing =
   | EasingPattern
   | EasingFunction
   | AnimeSpring
+  | TweakRegister
   | (string & {});
 
-export interface SpringParams {
-  bounce?: number;
-  duration?: number;
-  stiffness?: number;
-  damping?: number;
-  mass?: number;
-  velocity?: number;
-  onComplete?: () => void;
-}
+/** Anime.js v5 Spring instance (has stretch() and minSettlingDuration) */
+export type Spring = AnimeSpring;
+
+/** Anime.js v5 editor tweak register ({ type, defaultValue }). */
+export type TweakRegister = AnimeTweakRegister;
+
+/** Anime.js v5 spring parameters. */
+export type SpringParams = AnimeSpringParams;

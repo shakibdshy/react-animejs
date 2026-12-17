@@ -4,7 +4,7 @@
 
 import type { RefObject } from "react";
 import type { StaggerFunction } from "animejs";
-import type { Easing } from './easing';
+import type { Easing, TweakRegister } from './easing';
 
 // =============================================================================
 // Playback Settings
@@ -14,6 +14,11 @@ import type { Easing } from './easing';
  * Playback settings shared by Timer, Animation, and Timeline
  */
 export interface PlaybackSettings {
+  /**
+   * Optional identifier for the animation/timer/timeline (string or number).
+   */
+  id?: string | number;
+
   /**
    * Delay before the animation starts (in milliseconds)
    * @default 0
@@ -91,6 +96,13 @@ export interface PlaybackSettings {
    * @default false
    */
   persist?: boolean;
+
+  /**
+   * Disables value updates, callbacks, and completion promises while keeping
+   * timing intact (Anime.js v5 `muted`).
+   * @default false
+   */
+  muted?: boolean;
 }
 
 // =============================================================================
@@ -185,13 +197,15 @@ export interface PlaybackControls {
 
   /**
    * Finishes the timer and jumps to its end position.
+   * @param muteCallbacks - Mute lifecycle callbacks for this call
    */
-  complete: () => void;
+  complete: (muteCallbacks?: boolean | number) => void;
 
   /**
    * Resets the timer to its initial position without removing its internal state.
+   * @param softReset - Preserve the clock's current time instead of seeking to 0
    */
-  reset: () => void;
+  reset: (softReset?: boolean) => void;
 
   /**
    * Cancels the timer and resets its progression to 0.
@@ -200,14 +214,17 @@ export interface PlaybackControls {
 
   /**
    * Reverts the timer to its initial state and removes it from the engine.
+   * @param render - Pass false to restore values without seeking/rendering at 0
    */
-  revert: () => void;
+  revert: (render?: boolean) => void;
 
   /**
    * Seeks to a specific time or progress.
    * @param time - Time in ms or progress string (e.g., '50%')
+   * @param muteCallbacks - Mute lifecycle callbacks for this seek
+   * @param internalRender - Skip the internal render pass when true
    */
-  seek: (time: number | string) => void;
+  seek: (time: number | string, muteCallbacks?: boolean | number, internalRender?: boolean | number) => void;
 
   /**
    * Stretches the timer duration.
@@ -379,14 +396,69 @@ export type {
 // =============================================================================
 
 /**
- * Animatable property value with optional from/to
+ * Value returned by a per-target property function (v5 supports booleans and
+ * easing/tween-keyframe values alongside numbers and strings).
+ */
+export type PropertyFunctionReturn =
+  | string
+  | number
+  | boolean
+  | Easing
+  | TweakRegister
+  | PropertyKeyframe
+  | Array<string | number | boolean | PropertyKeyframe>;
+
+/**
+ * Per-target function value
+ */
+export type PropertyFunctionValue = (
+  target: Element,
+  index: number,
+  targets: Element[],
+  prevTween?: unknown,
+) => PropertyFunctionReturn;
+
+/**
+ * Editor widget metadata accepted alongside `to` on `set()` / timeline `set()`
+ * values (Anime.js v5.1). Anime only animates `to` and passes metadata through
+ * to editor integrations.
+ */
+export interface SetValueMetadata {
+  min?: number;
+  max?: number;
+  step?: number;
+  options?: Array<number | string>;
+}
+
+/**
+ * Primitive tween value
+ */
+export type PropertyParamValue =
+  | string
+  | number
+  | boolean
+  | PropertyFunctionValue
+  | Easing
+  | TweakRegister;
+
+/**
+ * Animatable property value with optional from/to (mirrors Anime.js v5
+ * `TweenKeyValue` plus v5.1 editor metadata)
  */
 export interface PropertyKeyframe {
-  from?: string | number;
-  to?: string | number;
-  duration?: number;
-  delay?: number;
+  from?: PropertyParamValue;
+  to?: PropertyParamValue | [PropertyParamValue, PropertyParamValue];
+  fromTo?: [PropertyParamValue, PropertyParamValue];
+  duration?: number | string | PropertyFunctionValue;
+  delay?: number | string | PropertyFunctionValue;
   ease?: Easing;
+  modifier?: (value: number) => number | string;
+  composition?: "none" | "replace" | "blend" | (string & {});
+  muted?: boolean;
+  min?: number;
+  max?: number;
+  step?: number;
+  options?: Array<number | string>;
 }
 
 /**
@@ -395,11 +467,19 @@ export interface PropertyKeyframe {
 export type PropertyValue =
   | string
   | number
+  | boolean
+  | TweakRegister
   | PropertyKeyframe
   | PropertyKeyframe[]
-  | (string | number)[] // Keyframe values array (any length)
-  | ((target: Element, index: number, targets: Element[], prevTween?: unknown) => string | number)
-  | StaggerFunction<string | number>;
+  | Array<
+      | string
+      | number
+      | boolean
+      | PropertyKeyframe
+      | [PropertyParamValue, PropertyParamValue]
+    > // Keyframe values array (any length)
+  | PropertyFunctionValue
+  | StaggerFunction<string | number | boolean>;
 
 // =============================================================================
 // Utility Types

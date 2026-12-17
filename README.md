@@ -11,10 +11,10 @@
 [![Vite](https://img.shields.io/badge/Vite-7-646CFF?logo=vite&logoColor=white)](https://vitejs.dev/)
 [![Tailwind CSS v4](https://img.shields.io/badge/Tailwind-v4-38BDF8?logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.7-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
-[![Anime.js v4](https://img.shields.io/badge/Anime.js-v4-FF6B6B?logo=anime.js&logoColor=white)](https://animejs.com/)
+[![Anime.js v5](https://img.shields.io/badge/Anime.js-v5-FF6B6B?logo=anime.js&logoColor=white)](https://animejs.com/)
 [![React 19](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=white)](https://react.dev/)
 
-The documentation site and component gallery for **[`@shakibdshy/react-animejs`](https://www.npmjs.com/package/@shakibdshy/react-animejs)** — a comprehensive React wrapper for [Anime.js v4](https://animejs.com).
+The documentation site and component gallery for **[`@shakibdshy/react-animejs`](https://www.npmjs.com/package/@shakibdshy/react-animejs)** — a comprehensive React wrapper for [Anime.js v5](https://animejs.com).
 
 🌐 **Live site:** [react-animejs.vercel.app](https://react-animejs.vercel.app/)
 
@@ -84,7 +84,8 @@ The demo installs the package from the npm registry like any other consumer:
 
 ```json
 "dependencies": {
-  "@shakibdshy/react-animejs": "^1.0.0"
+  "@shakibdshy/react-animejs": "^2.0.0",
+  "animejs": "^5.1.0"
 }
 ```
 

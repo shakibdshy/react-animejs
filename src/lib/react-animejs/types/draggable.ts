@@ -634,8 +634,10 @@ export interface Draggable {
   // ===========================================================================
   x: number;
   y: number;
-  velocityX: number;
-  velocityY: number;
+  /** Current drag velocity (read-only in Anime.js v5). */
+  readonly velocity: number;
+  readonly velocityX: number;
+  readonly velocityY: number;
   progressX: number;
   progressY: number;
 

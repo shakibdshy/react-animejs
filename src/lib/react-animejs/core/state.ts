@@ -25,7 +25,7 @@ export function extractAnimationState(instance: unknown): AnimationState {
   const anim = instance as Record<string, unknown>;
 
   return {
-    id: (anim.id as string) || '',
+    id: String(anim.id ?? ''),
     progress: (anim.progress as number) || 0,
     currentTime: (anim.currentTime as number) || 0,
     duration: (anim.duration as number) || 0,

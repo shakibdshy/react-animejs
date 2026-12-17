@@ -14,6 +14,7 @@ import type { AnimationState, PlaybackSettings } from "../types";
  * to give developers explicit control over when animations start
  */
 export const DEFAULT_PLAYBACK_SETTINGS: Required<PlaybackSettings> = {
+  id: "",
   delay: 0,
   duration: 1000,
   loop: false,
@@ -26,6 +27,7 @@ export const DEFAULT_PLAYBACK_SETTINGS: Required<PlaybackSettings> = {
   playbackEase: null as unknown as any,
   priority: 0,
   persist: false,
+  muted: false,
 };
 
 /**
@@ -57,6 +59,7 @@ export const DEFAULT_ANIMATION_STATE: AnimationState = {
  * Playback setting keys (to separate from animatable properties)
  */
 export const PLAYBACK_SETTING_KEYS = [
+  "id",
   "delay",
   "duration",
   "loop",
@@ -69,6 +72,7 @@ export const PLAYBACK_SETTING_KEYS = [
   "playbackEase",
   "priority",
   "persist",
+  "muted",
 ] as const;
 
 /**

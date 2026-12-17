@@ -9,8 +9,13 @@ import { createTimeline } from "animejs";
 import type {
   AnimationState,
   Timeline,
+  TimelineAnimationPosition,
+  TimelineCallParams,
   TimelineControls,
   TimelineEntry,
+  TimelinePosition,
+  TimelineSyncParams,
+  TimelineSyncTarget,
   UseAnimeTimelineOptions,
   UseAnimeTimelineReturn,
 } from "../types";
@@ -24,21 +29,9 @@ import {
   safeJsonStringify,
   useScopeContext,
 } from "../core";
+import { resolveTimelineSyncArgument } from '../core/timeline-entries';
 import { useDependencySignal } from './use-dependency-signal';
 import { useLatestRef } from './use-latest-ref';
-
-function resolveSyncTarget(target: unknown) {
-  if (
-    target &&
-    typeof target === "object" &&
-    "current" in target &&
-    "current" in (target as { current?: unknown })
-  ) {
-    return (target as { current: unknown }).current ?? null;
-  }
-
-  return target;
-}
 
 // =============================================================================
 // Hook Implementation
@@ -124,6 +117,7 @@ export function useAnimeTimeline(
     onPause,
 
     // Playback settings
+    id,
     delay,
     duration,
     loop,
@@ -135,6 +129,8 @@ export function useAnimeTimeline(
     playbackRate,
     playbackEase,
     persist,
+    muted,
+    composition,
   } = options;
 
   const depsSignal = useDependencySignal(deps);
@@ -148,6 +144,7 @@ export function useAnimeTimeline(
     onPause,
   });
   const latestOptionsRef = useLatestRef({
+    id,
     delay,
     duration,
     loop,
@@ -159,6 +156,8 @@ export function useAnimeTimeline(
     playbackRate,
     playbackEase,
     persist,
+    muted,
+    composition,
     defaults,
     entries,
   });
@@ -172,6 +171,7 @@ export function useAnimeTimeline(
   const optionsJson = useMemo(
     () =>
       safeJsonStringify({
+        id,
         delay,
         duration,
         loop,
@@ -183,9 +183,12 @@ export function useAnimeTimeline(
         playbackRate,
         playbackEase,
         persist,
+        muted,
+        composition,
         defaults,
       }),
     [
+      id,
       delay,
       duration,
       loop,
@@ -197,6 +200,8 @@ export function useAnimeTimeline(
       playbackRate,
       playbackEase,
       persist,
+      muted,
+      composition,
       defaults,
     ],
   );
@@ -214,6 +219,7 @@ export function useAnimeTimeline(
       const currentOptions = latestOptionsRef.current;
       // Build timeline config
       const config: Record<string, unknown> = {
+        id: currentOptions.id,
         delay: currentOptions.delay,
         duration: currentOptions.duration,
         loop: currentOptions.loop,
@@ -225,6 +231,8 @@ export function useAnimeTimeline(
         playbackRate: currentOptions.playbackRate,
         playbackEase: currentOptions.playbackEase,
         persist: currentOptions.persist,
+        muted: currentOptions.muted,
+        composition: currentOptions.composition,
         defaults: currentOptions.defaults,
       };
 
@@ -318,7 +326,7 @@ export function useAnimeTimeline(
    * Add an animation entry to the timeline dynamically
    */
   const add = useCallback(
-    (entry: TimelineEntry, position?: number | string) => {
+    (entry: TimelineEntry, position?: TimelineAnimationPosition) => {
       if (!timelineRef.current) {
         console.warn(
           "[react-animejs] Cannot add entry: timeline not initialized",
@@ -337,24 +345,35 @@ export function useAnimeTimeline(
   );
 
   /**
-   * Sync another timeline or WAAPI animation
+   * Sync another timeline or WAAPI animation. Accepts a target, an array of
+   * targets, or native `{ target, id?, muted? }` params.
    */
   const sync = useCallback(
-    (target: Timeline | unknown, position?: number | string) => {
-      const syncTarget = resolveSyncTarget(target);
+    (
+      target:
+        | TimelineSyncTarget
+        | TimelineSyncTarget[]
+        | TimelineSyncParams
+        | unknown,
+      position?: TimelinePosition,
+    ) => {
+      const resolved = resolveTimelineSyncArgument(target);
+      if (!resolved) return;
 
-      if (!syncTarget) return;
-
-      timelineRef.current?.sync(syncTarget, position);
+      timelineRef.current?.sync(resolved.value, position);
     },
     [],
   );
 
   /**
-   * Call a function at a specific position
+   * Call a function at a specific position. Accepts a callback or native
+   * `{ callback, id?, muted? }` params.
    */
   const call = useCallback(
-    (callback: (tl: Timeline) => void, position?: number | string) => {
+    (
+      callback: ((tl: Timeline) => void) | TimelineCallParams,
+      position?: TimelinePosition,
+    ) => {
       timelineRef.current?.call(callback, position);
     },
     [],
@@ -363,7 +382,7 @@ export function useAnimeTimeline(
   /**
    * Add a label to the timeline
    */
-  const label = useCallback((name: string, position?: number | string) => {
+  const label = useCallback((name: string, position?: TimelinePosition) => {
     if (!timelineRef.current) {
       console.warn(
         "[react-animejs] Cannot add label: timeline not initialized",
@@ -378,7 +397,7 @@ export function useAnimeTimeline(
    * Set values of targets at a specific position
    */
   const set = useCallback(
-    (targets: any, parameters: any, position?: number | string) => {
+    (targets: any, parameters: any, position?: TimelineAnimationPosition) => {
       if (!timelineRef.current) return;
       const resolvedTarget = resolveScopedTarget(
         targets,
@@ -428,9 +447,9 @@ export function useAnimeTimeline(
   /**
    * Initialize/Render the timeline state immediately
    */
-  const init = useCallback(() => {
+  const init = useCallback((internalRender?: boolean) => {
     if (timelineRef.current) {
-      timelineRef.current.init();
+      timelineRef.current.init(internalRender);
       setTimelineState(extractAnimationState(timelineRef.current));
     }
   }, []);
@@ -440,7 +459,7 @@ export function useAnimeTimeline(
   // ==========================================================================
 
   // Dynamically update speed/fps on the existing timeline instance.
-  // NOTE: anime.js v4 accepts `playbackRate`/`frameRate` only as constructor
+  // NOTE: anime.js accepts `playbackRate`/`frameRate` only as constructor
   // parameters; the live instance setters are `speed` and `fps` (defined on
   // Clock, the base of Timer, which Timeline extends).
   useEffect(() => {
@@ -499,15 +518,15 @@ export function useAnimeTimeline(
           setTimelineState(extractAnimationState(timelineRef.current));
         }
       },
-      complete: () => {
+      complete: (muteCallbacks?: boolean | number) => {
         if (timelineRef.current) {
-          timelineRef.current.complete();
+          timelineRef.current.complete(muteCallbacks);
           setTimelineState(extractAnimationState(timelineRef.current));
         }
       },
-      reset: () => {
+      reset: (softReset?: boolean) => {
         if (timelineRef.current) {
-          timelineRef.current.reset();
+          timelineRef.current.reset(softReset);
           setTimelineState(extractAnimationState(timelineRef.current));
         }
       },
@@ -517,9 +536,9 @@ export function useAnimeTimeline(
           setTimelineState(extractAnimationState(timelineRef.current));
         }
       },
-      revert: () => {
+      revert: (render?: boolean) => {
         if (timelineRef.current) {
-          timelineRef.current.revert();
+          timelineRef.current.revert(render);
           setTimelineState(extractAnimationState(timelineRef.current));
         }
       },
@@ -529,9 +548,13 @@ export function useAnimeTimeline(
           setTimelineState(extractAnimationState(timelineRef.current));
         }
       },
-      seek: (time: number | string) => {
+      seek: (
+        time: number | string,
+        seekMuteCallbacks?: boolean | number,
+        internalRender?: boolean | number,
+      ) => {
         if (timelineRef.current) {
-          timelineRef.current.seek(time);
+          timelineRef.current.seek(time, seekMuteCallbacks, internalRender);
           setTimelineState(extractAnimationState(timelineRef.current));
         }
       },
@@ -543,7 +566,7 @@ export function useAnimeTimeline(
       },
       setPlaybackRate: (rate: number) => {
         if (timelineRef.current) {
-          // anime.js v4's live setter is `speed` (Clock), not `playbackRate`
+          // The live setter is `speed` (Clock), not `playbackRate`
           // (which is accepted only as a constructor parameter).
           (timelineRef.current as unknown as Record<string, unknown>).speed =
             rate;

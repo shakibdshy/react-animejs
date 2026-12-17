@@ -14,6 +14,10 @@ export type {
   AnimationTargets,
   PropertyKeyframe,
   PropertyValue,
+  PropertyFunctionValue,
+  PropertyFunctionReturn,
+  PropertyParamValue,
+  SetValueMetadata,
   DeepPartial,
   RefElement,
 } from "./common";
@@ -26,7 +30,9 @@ export type {
   EasingPattern,
   EasingFunction,
   Easing,
+  Spring,
   SpringParams,
+  TweakRegister,
 } from "./easing";
 
 // Animation types
@@ -46,6 +52,16 @@ export type { UseAnimeTimerOptions, UseAnimeTimerReturn, Timer } from "./timer";
 
 // Timeline types
 export type {
+  TimelinePosition,
+  TimelineAnimationPosition,
+  TimelineMarkerParams,
+  TimelineCallParams,
+  TimelineSyncParams,
+  TimelineSyncTarget,
+  TimelineAnimationEntry,
+  TimelineTimerEntry,
+  TimelineCallEntry,
+  TimelineSyncEntry,
   TimelineEntry,
   TimelineLabel,
   TimelineChild,

@@ -1,7 +1,7 @@
 export const ACCORDION_ITEMS = [
   {
     title: 'What is react-animejs?',
-    body: 'A React wrapper around anime.js v4 — hooks-first, with declarative components where they help.',
+    body: 'A React wrapper around anime.js v5 — hooks-first, with declarative components where they help.',
   },
   {
     title: 'Do I need anime.js installed?',

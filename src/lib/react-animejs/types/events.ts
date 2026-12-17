@@ -168,6 +168,8 @@ export interface ScrollObserverState {
   distance: number;
   /** True while the element is actively pinned (pin mode only). @default false */
   isPinned: boolean;
+  /** True when any edge of the target is within the scroll container (Anime.js v5). */
+  isEdgeInView: boolean;
 }
 
 /**

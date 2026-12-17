@@ -32,4 +32,5 @@ export {
   forEachChildren,
   addChild,
   removeChild,
+  parseColor,
 } from "animejs/utils";
